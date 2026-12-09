@@ -170,10 +170,6 @@ A board that was already prepared for another application loading at
 In **Manage Solution**, select **AppKit-E8**, click **Apply**, then **Run**
 (or **Debug**). The J-Link programs the image into MRAM in about 30 s.
 
-> [!NOTE]
-> A **CMSIS Load** that ends after two or three seconds may have programmed
-> nothing. If the board still runs the old firmware, load again.
-
 After a few seconds the panel shows the camera picture, with a grey box
 around every face.
 
