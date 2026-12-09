@@ -23,10 +23,10 @@ Over the board's USB device, the [Synchronous Data Stream (SDS)
 framework](https://github.com/ARM-software/SDS-Framework) records the model
 input and the results. It can also play recorded data back into the detector
 in place of the camera. The [NASA demo](#5-the-nasa-demo-over-sds) uses this:
-the board learns two Artemis II astronauts from official portraits, then
-recognizes them in their post-flight news conference.
+the board learns two astronauts from official portraits, then recognizes
+them in a news conference.
 
-<img src="images/panel-nasa-demo.png" alt="The AppKit-E8 panel during the NASA demo: Christina Koch recognized as PERSON 1" width="300">
+<img src="images/panel-nasa-demo.png" alt="The AppKit-E8 panel during the NASA demo: an astronaut recognized as PERSON 1" width="300">
 
 The application is built on the
 [Arm ExecuTorch template](https://github.com/Arm-Examples/ExecuTorch-template)
@@ -44,7 +44,7 @@ Vela into the AI layer.
 | Frame rate | 39 fps with the camera |
 | Program in MRAM | 2.97 MB (both networks, int8) |
 | Recognition on LFW (6000 pairs) | 97.3 % in float, 97.9 % in int8; no false accept at the threshold of 0.40 |
-| NASA demo (1193 faces in 48 s of video) | Koch 319 of 321 frames named, Glover 312 of 323; the two people who were not enrolled are never named |
+| NASA demo (1193 faces in 48 s of video) | The two enrolled astronauts named in 319 of 321 and 312 of 323 frames; the two others never named |
 
 ## Targets
 
@@ -106,8 +106,7 @@ In the CMSIS view, open **Manage Solution**, select the target-type
 **SSE-320-U85** and click **Apply**. Then click **Run**.
 
 Instead of the camera, the application uses a test image with three NASA
-portraits (Wikimedia Commons, public domain): one person in two different
-photos, and somebody else. It runs four frames:
+portraits: one astronaut in two different photos, and another astronaut. It runs four frames:
 
 1. The first frame enrols the largest face as PERSON 1.
 2. The run passes when the last frame names that person in both photos and
@@ -244,15 +243,15 @@ uv, use `.venv/bin/python -m pip install -r ...`.
 `demo/nasa_demo.py` builds the stream of the webinar demo and plays it to
 the board. The stream is 75.6 s long:
 
-1. Five official NASA portraits of the Artemis II crew, each held for a few
-   seconds at 10 fps.
-2. 48 s of close-ups from the crew's post-flight news conference at 25 fps,
-   in four segments: Koch, Wiseman, Glover, Hansen.
+1. Five official NASA portraits of astronauts, each held for a few seconds at
+   10 fps.
+2. 48 s of close-ups of four astronauts from a NASA news conference at
+   25 fps, one segment per astronaut.
 
 During the portraits, the script presses the joystick through SDS user
-flags. It enrols Christina Koch as PERSON 1 and Victor Glover as PERSON 2.
-In the video, the board recognizes both of them; Reid Wiseman and Jeremy
-Hansen were never enrolled and stay unknown.
+flags. It enrols astronaut A as PERSON 1 and astronaut B as PERSON 2. In the
+video, the board recognizes both of them; astronauts C and D were never
+enrolled and stay unknown.
 
 The script needs ffmpeg and the SDSIO-Server packages from
 [section 4](#4-record-and-play-back-with-sds), which include OpenCV.
@@ -287,10 +286,10 @@ The script needs ffmpeg and the SDSIO-Server packages from
   ```text
      1.8 s  PERSON 1 first named
     17.4 s  PERSON 2 first named
-  clip segment 1 (Koch): 321 faces, PERSON 1 319, PERSON 2 2
-  clip segment 2 (Wiseman): 274 faces, unknown 274
-  clip segment 3 (Glover): 323 faces, unknown 11, PERSON 2 312
-  clip segment 4 (Hansen): 275 faces, unknown 275
+  clip segment 1 (astronaut A): 321 faces, PERSON 1 319, PERSON 2 2
+  clip segment 2 (astronaut C): 274 faces, unknown 274
+  clip segment 3 (astronaut B): 323 faces, unknown 11, PERSON 2 312
+  clip segment 4 (astronaut D): 275 faces, unknown 275
   ```
 
 `run` drives SDSIO-Server through a pseudo terminal, so it needs macOS or
@@ -298,10 +297,6 @@ Linux. On Windows, select `demo/nasa-demo.sdsio.yml` in the SDS view, play
 its step, and press **B** (enrol) and **C** (add) at the cue times that
 `make` prints. The same three steps are available as VS Code tasks
 (**NASA demo: ...**).
-
-The stills and the video are NASA media, credited to NASA. NASA's use does
-not imply endorsement. See the
-[NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 
 ## 6. Rebuild the models (optional)
 
@@ -396,33 +391,17 @@ Integrate SDS over the board's USB device (J2). Record the detector's input and 
   was still busy with a job from before the reset. The loop recovers by
   itself.
 
-## Models, data and licences
+## Licences
 
 The code in this repository is under the Apache License 2.0
 ([LICENSE](LICENSE)). `cmsis-u85/src/LICENSE-ExecuTorch` covers the
-ExecuTorch sources (BSD-3-Clause). The two networks, and the data behind
-them, have their own terms:
+ExecuTorch sources (BSD-3-Clause). The Alif Semiconductor files of the
+AppKit-E8 board layer are under the Alif Semiconductor Software License
+Agreement ([LICENSE-Alif.txt](cmsis-u85/board/AppKit-E8/LICENSE-Alif.txt)).
 
-| Part | Origin | Terms |
-|---|---|---|
-| Detector architecture and training code | Ultralytics YOLO26. `model/face/yolo26n-noattn-face.yaml` is its pose model without the attention blocks and without the stride 32 output; it starts from `yolo26n.pt` | AGPL-3.0, or an Ultralytics Enterprise License |
-| Detector weights `model/face/yolo26n-noattn-faces.pt`, and what is compiled from them (`FaceRecognition.pt2`, `cmsis-u85/ai_layer/`) | Trained by `model/face/train_faces.py` on the training images of [WIDER FACE](http://shuoyang1213.me/WIDERFACE/), with the five-landmark annotations of RetinaFace | Derived from Ultralytics weights (AGPL-3.0). WIDER FACE is for non-commercial research |
-| Embedder architecture (`model/face/face.py`) | MobileFaceNet (Chen et al., arXiv 1804.07573), in the layout of [foamliu/MobileFaceNet](https://github.com/foamliu/MobileFaceNet) | Apache-2.0 |
-| Embedder weights: downloaded at export from the foamliu/MobileFaceNet v1.0 release, compiled into `FaceRecognition.pt2` and the AI layer | Trained by that repository's author on the refined MS-Celeb-1M | The release is Apache-2.0. MS-Celeb-1M has been withdrawn by its publisher |
-| Evaluation data | Labeled Faces in the Wild, downloaded by `eval_faces.py`, used only for the accuracy figures | Research data set; not in the repository |
-| Calibration data | COCO128 | COCO annotations CC BY 4.0; the images carry their own Flickr licences |
-| FVP test image (`cmsis-u85/src/test_image.c`) | NASA portraits from Wikimedia Commons | Public domain |
-| NASA demo media | images.nasa.gov, downloaded by `demo/nasa_demo.py`, not in the repository except as the panel picture in `images/` | NASA media guidelines; no endorsement implied |
-
-Because of these origins, the trained weights and the committed AI layer are
-for research and demonstration only. A product needs a detector and an
-embedder trained on data you have the rights to, and a licence for the
-Ultralytics code or a different detector. The application around the two
-networks does not change.
-
-Ultralytics and YOLO are trademarks of Ultralytics Inc. This repository is
-an independent example that uses Ultralytics software; it is not affiliated
-with, sponsored by or endorsed by Ultralytics.
+The portraits of the FVP test image and the media of the NASA demo are NASA
+images. NASA's use does not imply endorsement; see the
+[NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 
 ## Privacy
 

@@ -6,21 +6,21 @@
 #
 #   recordings/nasa-demo/CameraIn.0.sds       the stream, 75.6 s: 5 NASA stills at
 #                                             10 fps with 1.2 s of black between them,
-#                                             then 48 s of close-ups from the Artemis II
-#                                             post-flight news conference at 25 fps
+#                                             then 48 s of close-ups from a NASA news
+#                                             conference at 25 fps
 #   recordings/nasa-demo/Detections.0.p.sds   the board's result of the last take
 #   recordings/nasa-demo/demo.json            the cues: when, which joystick press
 #
 # Timeline of the stream:
-#    0.0 -  5.0 s  Koch, portrait          1.5 s  flag 1 (key B)  enrol PERSON 1
-#    6.2 - 10.2 s  Koch, second portrait   7.7 s  flag 2 (key C)  add samples to PERSON 1
-#   11.4 - 14.4 s  Wiseman, portrait              -               stays unknown
-#   15.6 - 20.6 s  Glover, portrait       17.1 s  flag 1 (key B)  enrol PERSON 2
-#   21.8 - 25.8 s  Glover, second shot    23.3 s  flag 2 (key C)  add samples to PERSON 2
-#   25.8 - 38.8 s  Koch, close-ups (recognised as PERSON 1)
-#   39.4 - 50.4 s  Wiseman, close-ups (unknown)
-#   51.0 - 64.0 s  Glover, close-ups (recognised as PERSON 2)
-#   64.6 - 75.6 s  Hansen, close-ups (unknown)
+#    0.0 -  5.0 s  astronaut A, portrait    1.5 s  flag 1 (key B)  enrol PERSON 1
+#    6.2 - 10.2 s  astronaut A, second one  7.7 s  flag 2 (key C)  add samples to PERSON 1
+#   11.4 - 14.4 s  astronaut C, portrait           -               stays unknown
+#   15.6 - 20.6 s  astronaut B, portrait   17.1 s  flag 1 (key B)  enrol PERSON 2
+#   21.8 - 25.8 s  astronaut B, second one 23.3 s  flag 2 (key C)  add samples to PERSON 2
+#   25.8 - 38.8 s  astronaut A, close-ups (recognised as PERSON 1)
+#   39.4 - 50.4 s  astronaut C, close-ups (unknown)
+#   51.0 - 64.0 s  astronaut B, close-ups (recognised as PERSON 2)
+#   64.6 - 75.6 s  astronaut D, close-ups (unknown)
 #
 # The SDS view does not press the cues: press B and C at those times while it
 # plays, or let demo/nasa_demo.py run do it.

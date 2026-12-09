@@ -8,18 +8,17 @@
     python demo/nasa_demo.py run      # plays it on the board, presses the joystick on cue
     python demo/nasa_demo.py check    # who the board saw: recordings/nasa-demo/Detections.0.p.sds
 
-The board learns two Artemis II astronauts from official NASA portraits and
-then recognises them in close-ups from the crew's post-flight news
-conference, while two other crew members stay unknown. demo/nasa-demo.json
-holds the plan:
+The board learns two astronauts from official NASA portraits and then
+recognises them in close-ups from a NASA news conference, while two other
+astronauts stay unknown. demo/nasa-demo.json holds the plan:
 
-    still (10 fps)                   cue, 1.5 s into the still
-    Koch, portrait           5 s     joystick centre: enrol PERSON 1
-    Koch, second portrait    4 s     joystick right: add samples to PERSON 1
-    Wiseman, portrait        3 s     -   (not learned)
-    Glover, portrait         5 s     joystick centre: enrol PERSON 2
-    Glover, second shot      4 s     joystick right: add samples to PERSON 2
-    news conference (25 fps) 48 s    Koch, Wiseman, Glover, Hansen close-ups
+    still (10 fps)                    cue, 1.5 s into the still
+    astronaut A, portrait     5 s     joystick centre: enrol PERSON 1
+    astronaut A, second one   4 s     joystick right: add samples to PERSON 1
+    astronaut C, portrait     3 s     -   (not learned)
+    astronaut B, portrait     5 s     joystick centre: enrol PERSON 2
+    astronaut B, second one   4 s     joystick right: add samples to PERSON 2
+    news conference (25 fps)  48 s    close-ups of astronauts A, C, B, D
 
 fetch downloads the stills from images.nasa.gov. make cuts each still to its
 crop square, scales it to the 416x416 RGB888 model input and holds it for its

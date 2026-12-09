@@ -11,7 +11,7 @@
         476
       ],
       "cue": "enrol",
-      "person": "Koch"
+      "person": "astronaut A"
     },
     {
       "nasa_id": "jsc2018e095073_alt",
@@ -23,7 +23,7 @@
         513
       ],
       "cue": "add",
-      "person": "Koch"
+      "person": "astronaut A"
     },
     {
       "nasa_id": "jsc2013e090068",
@@ -47,7 +47,7 @@
         619
       ],
       "cue": "enrol",
-      "person": "Glover"
+      "person": "astronaut B"
     },
     {
       "nasa_id": "KSC-20200814-PH-SPX01_0005",
@@ -59,13 +59,13 @@
         1459
       ],
       "cue": "add",
-      "person": "Glover"
+      "person": "astronaut B"
     }
   ],
   "clip": {
     "nasa_id": "art002m1501061829",
     "url": "https://images-assets.nasa.gov/video/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416~medium.mp4",
-    "title": "Artemis II crew discusses historic Moon mission at post-flight news conference",
+    "title": "NASA news conference",
     "fps": 25,
     "crop": [
       236,
@@ -91,10 +91,10 @@
       ]
     ],
     "segment_people": [
-      "Koch",
-      "Wiseman",
-      "Glover",
-      "Hansen"
+      "astronaut A",
+      "astronaut C",
+      "astronaut B",
+      "astronaut D"
     ]
   }
 }
