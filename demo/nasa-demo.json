@@ -26,13 +26,13 @@
       "person": "astronaut A"
     },
     {
-      "nasa_id": "jsc2013e090068",
-      "url": "https://images-assets.nasa.gov/image/jsc2013e090068/jsc2013e090068~large.jpg",
+      "nasa_id": "NHQ202305180013",
+      "url": "https://images-assets.nasa.gov/image/NHQ202305180013/NHQ202305180013~large.jpg",
       "seconds": 3,
       "crop": [
-        212,
-        179,
-        849
+        691,
+        140,
+        682
       ],
       "cue": null,
       "person": null
@@ -50,13 +50,13 @@
       "person": "astronaut B"
     },
     {
-      "nasa_id": "KSC-20200814-PH-SPX01_0005",
-      "url": "https://images-assets.nasa.gov/image/KSC-20200814-PH-SPX01_0005/KSC-20200814-PH-SPX01_0005~large.jpg",
+      "nasa_id": "jsc2018e067775_alt",
+      "url": "https://images-assets.nasa.gov/image/jsc2018e067775_alt/jsc2018e067775_alt~large.jpg",
       "seconds": 4,
       "crop": [
-        53,
-        131,
-        1459
+        349,
+        32,
+        829
       ],
       "cue": "add",
       "person": "astronaut B"
