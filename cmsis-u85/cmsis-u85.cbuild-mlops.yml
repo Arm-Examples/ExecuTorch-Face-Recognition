@@ -1,0 +1,30 @@
+cbuild-mlops:
+  generated-by: csolution version 2.16.1+p1-g25e5e3af
+  description: YOLO26n face detector and MobileFaceNet face embedder, int8, for the Ethos-U85-256 of the Alif Ensemble E8
+  processor:
+    type: Cortex-M55
+  npu:
+    type: Ethos-U85
+    macs: 256
+  vela:
+    ini: board/AppKit-E8/vela/ensemble_vela.ini
+    options: --accelerator-config ethos-u85-256 --system-config Ethos_U85_SRAM_MRAM --memory-mode Shared_Sram
+  model:
+    clayer: ai_layer/ai_layer.clayer.yml
+    input:
+      - name: FaceRecognition
+        file: ../model/face/FaceRecognition.pt2
+  hardware:
+    active: AppKit-E8
+    cbuild-run: out/cmsis-u85+AppKit-E8.cbuild-run.yml
+    output:
+      - file: out/cmsis-u85/AppKit-E8/Release/cmsis-u85.axf
+        type: elf
+  simulator:
+    active: SSE-320-U85
+    cbuild-run: out/cmsis-u85+SSE-320-U85.cbuild-run.yml
+    output:
+      - file: out/cmsis-u85/SSE-320-U85/Release/cmsis-u85.axf
+        type: elf
+    model: FVP_Corstone_SSE-320
+    config-file: board/Corstone-320/fvp_config.txt

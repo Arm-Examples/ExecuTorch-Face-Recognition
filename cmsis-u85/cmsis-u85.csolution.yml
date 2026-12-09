@@ -1,0 +1,115 @@
+# Copyright 2026 Arm Limited and/or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+solution:
+  description: Face recognition with ExecuTorch on the Ethos-U85 (YOLO26n face detector and MobileFaceNet embedder).
+# Usage:
+#   .venv/bin/python model/face/quantize_face.py                                    # model/face/FaceRecognition.pt2 (optional, committed)
+#   cbuild setup cmsis-u85/cmsis-u85.csolution.yml --active AppKit-E8 --packs        # create *.cbuild-mlops.yml
+#   python model_conversion/create_ai_layer.py cmsis-u85/cmsis-u85.cbuild-mlops.yml  # create the AI layer (committed)
+#   cbuild cmsis-u85/cmsis-u85.csolution.yml --active AppKit-E8                      # build the application
+#
+# See MLOps information: https://open-cmsis-pack.github.io/cmsis-toolbox/build-overview/#mlops-integration
+
+  created-for: CMSIS-Toolbox@2.16.0
+  cdefault:
+  # Arm Compiler 6: the Alif Ensemble pack's ISP library (the AppKit-E8's
+  # camera path) and the AppKit-E8 scatter file are built for it.
+  compiler: AC6
+
+  output-dirs:
+    # Keep dependency-file paths below the Windows path-length limit.
+    tmpdir: ../tmp/u85
+
+  packs:
+    - pack: ARM::Cortex_DFP
+    # DFP and BSP of the Alif Ensemble E8 AppKit (board support, ISP and the
+    # OV5675 camera). The Corstone-320 target does not use it.
+    - pack: AlifSemiconductor::Ensemble@2.2.1
+      for-context: +AppKit-E8
+
+  target-types:
+    # Alif Ensemble E8 AppKit (AppKit-E8-AIML): the Cortex-M55 HP core with its
+    # Ethos-U85-256, the OV5675 camera through the E8's ISP, the 480x800 panel,
+    # the joystick, SDS over the MCU USB (J2). The Secure Enclave boots the HP
+    # core from its MRAM region: run the task "Alif: Install M55_HP debug stubs
+    # (AppKit-E8)" once (board/AppKit-E8/alif/).
+    - type: AppKit-E8
+      board: Alif Semiconductor::AppKit-E8-AIML
+      device: Alif Semiconductor::AE822FA0E5597BS0:M55_HP
+      variables:
+        - Board-Layer: $SolutionDir()$/board/AppKit-E8/Board-Face.clayer.yml
+        - AI-Layer: $SolutionDir()$/ai_layer/ai_layer.clayer.yml
+      misc:
+        # The Ensemble pack's ISP library (libs/isp/libisp.a) is built with
+        # packed enums, and its structures cross the driver interface: armlink
+        # refuses to mix it with 32-bit enums (L6242E).
+        - for-compiler: AC6
+          C-CPP:
+            - -fshort-enums
+      target-set:
+        - set:
+          images:
+            - project-context: cmsis-u85.Release
+          debugger:
+            name: J-Link Server
+            protocol: swd
+            clock: 4000000
+            start-pname: M55_HP
+
+    # Corstone-320 (Cortex-M85, Ethos-U85-256) on the Arm FVP: the NPU
+    # configuration of the AppKit-E8's HP core, so the AI layer is the same.
+    # No camera, panel or SDS: the application runs a test image with three
+    # faces through the detector, the tracker and the recognition, prints the
+    # faces and ends with "Test_result: PASS" or FAIL.
+    - type: SSE-320-U85
+      board: SSE-320
+      device: SSE-320-FVP
+      variables:
+        - Board-Layer: $SolutionDir()$/board/Corstone-320/Board-U85.clayer.yml
+        - AI-Layer: $SolutionDir()$/ai_layer/ai_layer.clayer.yml
+      target-set:
+        - set:
+          images:
+            - project-context: cmsis-u85.Release
+          debugger:
+            name: Arm-FVP
+            # On macOS use .vscode/fvp.sh and copy launch.json.mac to launch.json.
+            # See: https://github.com/Arm-Examples/FVPs-on-Mac/tree/main/skills/fvp-debug-setup
+            model: FVP_Corstone_SSE-320
+            config-file: board/Corstone-320/fvp_config.txt
+            args: "--simlimit 600"
+
+  build-types:
+    - type: Debug
+      debug: on
+      optimize: debug
+    # Everything at full optimization, the packs' sources included (ExecuTorch
+    # runtime, Ethos-U driver, RTX, Alif drivers). Debug information stays on.
+    - type: Release
+      debug: on
+      optimize: speed
+
+  projects:
+    - project: ./cmsis-u85.cproject.yml
+
+  # Target and model settings consumed by create_ai_layer.py. The NPU is the
+  # Ethos-U85-256 of the AppKit-E8's HP core; the Corstone-320 FVP runs the
+  # same command streams (board/Corstone-320/fvp_config.txt sets 256 MACs).
+  mlops:
+    description: YOLO26n face detector and MobileFaceNet face embedder, int8, for the Ethos-U85-256 of the Alif Ensemble E8
+    npu:
+      type: Ethos-U85
+      macs: 256
+    vela:
+      # The Vela configuration of the Alif Ensemble pack: Ethos_U85_SRAM_MRAM is
+      # the HP core's NPU, the scratch in the SRAM, the weights in the MRAM.
+      ini: ./board/AppKit-E8/vela/ensemble_vela.ini
+      system: Ethos_U85_SRAM_MRAM
+      memory: Shared_Sram
+    model:
+      clayer: $AI-Layer$
+      input:
+        # Two int8 programs, detect and embed, become two methods of one .pte.
+        # Made by model/face/quantize_face.py.
+        - name: FaceRecognition
+          file: ../model/face/FaceRecognition.pt2

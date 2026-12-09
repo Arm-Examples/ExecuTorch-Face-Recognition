@@ -1,0 +1,189 @@
+# Copyright 2026 Arm Limited and/or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Alif Ensemble E8 AppKit (AppKit-E8-AIML) board bring-up for the face
+# recognition (cmsis-u85.cproject.yml), on the Cortex-M55 high-performance
+# (HP) core with its Ethos-U85-256. The board files come from the Ensemble
+# pack's AppKit-E8 layer, extended by the display (CDC200 -> MIPI DSI ->
+# ILI9806E 480x800), the console in a log buffer that the debugger reads (SW4
+# stays on SEUART for the Secure Enclave tools), SDS over the MCU USB, and a
+# scatter file whose code region runs on into the MRAM user region for the
+# ExecuTorch program with the two networks.
+#
+# The NPU is the Ethos-U85 (ETHOSU85; the driver's default NPU region
+# settings, the program in the MRAM); the camera is the AppKit's OV5675
+# module on MIPI CSI-2 through the E8's ISP, which demosaics, exposes and
+# scales the centre square of its 1296x972 frame to the 416x416 model input
+# (RTE_Device.h, src/camera_isp.c); SRAM0 and SRAM1 are two 4 MB halves of
+# one 8 MB bulk SRAM (0x02000000), SRAM1 unpowered at reset and readable by
+# the CDC200, so the second panel buffer lives there and the NPU's scratch
+# stays in SRAM0 (linker_ac6_face.sct.src).
+layer:
+  type: Board
+  description: AppKit-E8 board setup for the face recognition on M55_HP with the Ethos-U85
+  for-board: Alif Semiconductor::AppKit-E8-AIML
+  for-device: Alif Semiconductor::AE822FA0E5597BS0:M55_HP
+  device: :M55_HP
+
+  processor:
+    trustzone: off
+
+  connections:
+    - connect: AppKit-E8 Board
+      provides:
+        - STDIN
+        - STDOUT
+        - STDERR
+        - Heap: 98304
+
+  define:
+    - CMSIS_target_header: \"AppKit-E8.h\"
+    # The Ethos-U85 of the E8 has 256 MACs a cycle (ethos-u85-256 in vela.ini).
+    - ETHOSU_MACS: 256
+    # The pack's ILI9806E driver names the backlight pin BOARD_LCD_BL_LED_*, the
+    # AppKit's board_defs.h BOARD_LCD_BACKLIGHT_*.
+    - BOARD_LCD_BL_LED_GPIO_PORT: BOARD_LCD_BACKLIGHT_GPIO_PORT
+    - BOARD_LCD_BL_LED_GPIO_PIN: BOARD_LCD_BACKLIGHT_GPIO_PIN
+    # The application's ExecuTorch pools (the method pool and the NPU's
+    # scratch), the RTX thread stacks and the first frame buffer go into
+    # SRAM0 (4 MB, NPU-accessible, behind the D-cache).
+    - APP_POOL_SECTION: \".bss.ai_pool\"
+    - APP_HAS_DISPLAY: 1
+    - APP_FRAMEBUFFER_SECTION: \".bss.lcd_frame_buf\"
+    # The second frame buffer in SRAM1, with the camera's ISP buffer, the
+    # model input slots and the SDS panel buffer (.bss.sram1, UNINIT: the
+    # application powers SRAM1 before the first use).
+    - APP_FRAMEBUFFER1_SECTION: \".bss.sram1\"
+    - APP_DISPLAY_WIDTH: 480
+    - APP_DISPLAY_HEIGHT: 800
+    - APP_THREAD_STACK_SIZE: 0x8000
+    # The camera: OV5675 (AE-CCM OV5675-C module) over MIPI CSI-2 into the CPI
+    # and the E8's ISP, which crops the centre square of the 1296x972 frame and
+    # delivers it as the 416x416 planar RGB model input (RTE_Device.h,
+    # src/camera_isp.c). The picture is upright as the ISP delivers it:
+    # CAMERA_QUARTER_TURNS 0 (2 showed the live scene upside down).
+    - APP_HAS_CAMERA: 1
+    - CAMERA_QUARTER_TURNS: 0
+    # The panel's MADCTL (0x36) value, written before the video stream starts.
+    # On this ILI9806E in video mode only bit 0 does anything: it mirrors the
+    # panel along its long axis (the pack's panel driver sets 0x01, mirrored);
+    # bits 7 and 6 are ignored. 0x00 shows the frame buffer as drawn.
+    - FACE_LCD_MADCTL: 0x00
+    # The panel hangs upside down: everything drawn into the panel buffer
+    # (picture, boxes, text) goes to the opposite x and y (src/image.c).
+    - IMAGE_PANEL_TURN_180: 1
+    # SDS recording and playback over the MCU USB connector (J2).
+    # The MDK USB middleware takes the driver index and the speed from these
+    # (the SDS USB layer expects a board layer to provide them): Driver_USBD0,
+    # high-speed.
+    - APP_HAS_SDS: 1
+    - APP_HAS_JOYSTICK: 1         # the joystick enrols, selects and deletes people (src/joystick.c)
+    # The E8 kit's switches (SW2: A..D on P15_0..3, centre on P15_4), with the
+    # board in its own orientation: A up, D down, B left, C right. Measured:
+    # on the upright picture (the panel is turned, so every direction is its
+    # opposite) up closes D, right B, down A, left C. The pack's VIO driver
+    # says A left, B up, C down, D right, which does not fit this board;
+    # joystick.c's default is A up, B down, C left, D right.
+    - FACE_JOY_SW_UP: A
+    - FACE_JOY_SW_DOWN: D
+    - FACE_JOY_SW_LEFT: B
+    - FACE_JOY_SW_RIGHT: C
+    - CMSIS_DRIVER_USBD: 0
+    - CMSIS_DRIVER_USBD_HS: 1
+
+  packs:
+    - pack: AlifSemiconductor::Ensemble@^2.2.0-0
+    - pack: ARM::CMSIS@^6.2.0
+    - pack: ARM::CMSIS-Compiler@^2.1.0
+    - pack: ARM::CMSIS-Ethos-U@^1.0.0-0
+    - pack: ARM::CMSIS-RTX@^5.9.1
+    - pack: ARM::SDS@^3.1.0
+    - pack: Keil::MDK-Middleware@^8.3.0
+
+  misc:
+    - for-compiler: AC6
+      Link:
+        - '--diag_suppress 6312,6314,6329,6848'
+
+  components:
+    - component: Device:Startup
+
+    - component: BSP:Board Config
+    - component: BSP:AppKit Config&AppKit-E8-AIML
+
+    - component: CMSIS:CORE
+
+    # The ILI9806E panel driver and the camera sensor drive their reset,
+    # backlight and power pins through the CMSIS GPIO driver.
+    - component: CMSIS Driver:GPIO
+      define:
+        - CMSIS_GPIO_DISABLE_EVENTS
+
+    # RTX5: app_main runs in an RTX thread (main.c); the SDS Stream component needs it too.
+    - component: CMSIS:RTOS2:Keil RTX5&Source
+    - component: CMSIS:OS Tick:SysTick
+    # SDS data streams over the SoC's USB (the "MCU USB" connector J2, a
+    # custom-class bulk device, MDK USB middleware on the pack's USB device
+    # driver), read and written by SDSIO-Server in its usb mode: 20 MB/s on the
+    # E8 where the J-Link's RTT channel moved 100 kB/s.
+    - component: SDS:Stream&CMSIS-RTOS2
+    - component: SDS:IO:USB&MDK USB
+    - component: USB&MDK:CORE
+    - component: USB&MDK:Device
+    - component: USB&MDK:Device:Custom Class
+    - component: CMSIS Driver:USB Device
+
+    - component: CMSIS-Compiler:CORE
+    - component: CMSIS-Compiler:STDERR:Custom
+    - component: CMSIS-Compiler:STDIN:Custom
+    - component: CMSIS-Compiler:STDOUT:Custom
+
+    - component: Device:SOC Peripherals:MHU
+    - component: Device:SOC Peripherals:PINCONF
+
+    # Display: CDC200 controller -> MIPI DSI -> ILI9806E panel (the pack's
+    # RTE_Device.h in this layer configures RGB888, 480x800, 60 fps).
+    - component: BSP:External peripherals:ILI9806E LCD panel
+    - component: Device:SOC Peripherals:CDC
+    - component: Device:SOC Peripherals:GPIO
+    - component: Device:SOC Peripherals:MIPI DSI
+    - component: Device:SOC Peripherals:MIPI DSI CSI2 DPHY
+
+    # Camera: OV5675 sensor (I2C1 for its registers) -> MIPI CSI-2 -> CPI -> ISP -> SRAM.
+    - component: BSP:External peripherals:CAMERA Sensor OV5675
+    - component: CMSIS Driver:I2C
+    - component: Device:SOC Peripherals:CPI
+    - component: Device:SOC Peripherals:MIPI CSI2
+    # The image signal processor: demosaic, AE, colour correction, gamma, crop and scale.
+    - component: Device:SOC Peripherals:ISP
+
+    - component: Machine Learning:NPU Support:Ethos-U Driver&Generic U85
+
+    - component: Services:Secure Enclave:core&Source
+    - component: Services:Secure Enclave:Initialization Helper&Source
+
+  groups:
+    - group: Board
+      files:
+        - file: ./main.c
+        - file: ./main.h
+        - file: ./AppKit-E8.h
+        - file: ./ethos_setup.c
+        # The console: no UART. stdio goes into the DTCM buffer console_log,
+        # which the debugger reads while the core runs, so SW4 stays on
+        # SEUART for the Secure Enclave tools (SETOOLS, the boot table).
+        - file: ./retarget_stdio_log.c
+        # Faults report their registers and the stacked frame in the console log.
+        - file: ./fault_report.c
+        - file: ./board_display.c
+        - file: ./board_display.h
+
+    - group: Ethos Interface
+      files:
+        - file: ./ethosu_cb_dcache.c
+
+  # AC6 only: the MRAM and SRAM layout of the face recognition on the E8.
+  linker:
+    - regions: ./RTE/Device/AE822FA0E5597BS0_M55_HP/app_mem_regions.h
+    - script: ./linker_ac6_face.sct.src
+      for-compiler: AC6

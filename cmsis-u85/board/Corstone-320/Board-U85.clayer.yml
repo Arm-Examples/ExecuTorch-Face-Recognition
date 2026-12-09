@@ -1,0 +1,80 @@
+# Copyright 2026 Arm Limited and/or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Corstone-320 (SSE-320) on the Arm FVP for the face recognition: the
+# Cortex-M85 with an Ethos-U85-256, the NPU configuration of the AppKit-E8's
+# HP core, so the AI layer is the AppKit-E8's. No camera, panel, joystick or
+# SDS (no APP_HAS_* define): the input is the test image (src/test_image.c).
+# FACE_FRAMES frames go through the detector, the tracker and the recognition,
+# each frame's faces are printed over semihosting on the model's console, and
+# exit() ends the simulation with the test result.
+layer:
+  type: Board
+  description: Corstone-320 FVP with the Ethos-U85-256 for the face recognition
+  for-board: ARM::SSE-320
+  for-device: ARM::SSE-320-FVP
+
+  connections:
+    - connect: Corstone-320-U85
+      provides:
+        - STDIN
+        - STDOUT
+        - STDERR
+        - Heap: 98304 # __HEAP_SIZE in regions_SSE-320.h
+
+  define:
+    - CMSIS_target_header: \"Corstone-320.h\"
+    - ETHOSU_MACS: 256
+    # The application's ExecuTorch pools and the RTX thread stack (the
+    # AppKit-E8 puts them in its SRAM0; here they go into the DDR4 with the
+    # rest of the read-write data).
+    - APP_POOL_SECTION: \".bss.ai_pool\"
+    - APP_THREAD_STACK_SIZE: 0x8000
+    # The frames of the run on the test image (src/app_face.cpp), and the
+    # embeddings an enrolment takes: the run enrols the largest face of the
+    # first frame from that one frame, the following frames recognise it.
+    - FACE_FRAMES: 4
+    - FACE_ENROLL_SAMPLES: 1
+
+  packs:
+    - pack: ARM::CMSIS
+    - pack: ARM::CMSIS-Compiler@^2.3.0
+    - pack: ARM::CMSIS-Ethos-U@^1.0.0-0
+    - pack: ARM::CMSIS-RTX@^5.9.1
+    - pack: ARM::SSE_320_BSP@^2.0.0
+
+  components:
+    - component: CMSIS:CORE
+
+    - component: CMSIS-Compiler:CORE
+    - component: CMSIS-Compiler:STDERR:Custom
+    - component: CMSIS-Compiler:STDIN:Custom
+    - component: CMSIS-Compiler:STDOUT:Custom
+
+    - component: Device:Definition
+    - component: Device:Startup&C Startup
+    # device_definition.c (Device:Definition) calls wait_us() of the Timeout driver.
+    - component: Device:Native Driver:SysCounter
+    - component: Device:Native Driver:SysTimer
+    - component: Device:Native Driver:Timeout
+
+    # RTX5: app_main runs in an RTX thread (main.c), as on the AppKit-E8.
+    - component: CMSIS:RTOS2:Keil RTX5&Source
+    - component: CMSIS:OS Tick:SysTick
+
+    - component: Machine Learning:NPU Support:Ethos-U Driver&Generic U85
+
+  groups:
+    - group: Board
+      files:
+        - file: ./main.c
+        - file: ./main.h
+        - file: ./Corstone-320.h
+        - file: ./ethos_setup.c
+        - file: ./ethosu_dcache.c
+        # stdio over semihosting, exit() ends the simulation.
+        - file: ./retarget_stdio.c
+
+  linker:
+    # Code, the program and the test image in the DDR4 (regions_SSE-320.h).
+    - regions: ./regions_SSE-320.h

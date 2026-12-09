@@ -1,0 +1,107 @@
+sds:
+  name: Detections
+  description: >-
+    Who the faces of each frame are (faces_record_t in cmsis-u85/src/tracker.h): 16
+    faces, each with the enrolled person 0 to 7 or -1 for nobody known, the
+    detector's score, and the track's running mean of the cosine similarity
+    with that person (with the nearest one when unknown, 0 with nobody
+    enrolled). Entries after the frame's faces are person -1, score 0,
+    similarity 0; a face of the frame always has a score above 0.
+  tick-frequency: 1000
+  content:
+    - value: person_0
+      type: int32_t
+    - value: score_0
+      type: float
+    - value: similarity_0
+      type: float
+    - value: person_1
+      type: int32_t
+    - value: score_1
+      type: float
+    - value: similarity_1
+      type: float
+    - value: person_2
+      type: int32_t
+    - value: score_2
+      type: float
+    - value: similarity_2
+      type: float
+    - value: person_3
+      type: int32_t
+    - value: score_3
+      type: float
+    - value: similarity_3
+      type: float
+    - value: person_4
+      type: int32_t
+    - value: score_4
+      type: float
+    - value: similarity_4
+      type: float
+    - value: person_5
+      type: int32_t
+    - value: score_5
+      type: float
+    - value: similarity_5
+      type: float
+    - value: person_6
+      type: int32_t
+    - value: score_6
+      type: float
+    - value: similarity_6
+      type: float
+    - value: person_7
+      type: int32_t
+    - value: score_7
+      type: float
+    - value: similarity_7
+      type: float
+    - value: person_8
+      type: int32_t
+    - value: score_8
+      type: float
+    - value: similarity_8
+      type: float
+    - value: person_9
+      type: int32_t
+    - value: score_9
+      type: float
+    - value: similarity_9
+      type: float
+    - value: person_10
+      type: int32_t
+    - value: score_10
+      type: float
+    - value: similarity_10
+      type: float
+    - value: person_11
+      type: int32_t
+    - value: score_11
+      type: float
+    - value: similarity_11
+      type: float
+    - value: person_12
+      type: int32_t
+    - value: score_12
+      type: float
+    - value: similarity_12
+      type: float
+    - value: person_13
+      type: int32_t
+    - value: score_13
+      type: float
+    - value: similarity_13
+      type: float
+    - value: person_14
+      type: int32_t
+    - value: score_14
+      type: float
+    - value: similarity_14
+      type: float
+    - value: person_15
+      type: int32_t
+    - value: score_15
+      type: float
+    - value: similarity_15
+      type: float

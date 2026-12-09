@@ -1,0 +1,54 @@
+# SDSIO configuration of the NASA demo, for SDSIO-Server and the Arm CMSIS SDS
+# extension for VS Code (Arm.cmsis-sds). demo/nasa_demo.py make writes the
+# stream into the workdir; nasa_demo.py run starts its own SDSIO-Server, so
+# this file is for the SDS view: select it there to play the demo or to look
+# at the board's result.
+#
+#   recordings/nasa-demo/CameraIn.0.sds       the stream, 75.6 s: 5 NASA stills at
+#                                             10 fps with 1.2 s of black between them,
+#                                             then 48 s of close-ups from the Artemis II
+#                                             post-flight news conference at 25 fps
+#   recordings/nasa-demo/Detections.0.p.sds   the board's result of the last take
+#   recordings/nasa-demo/demo.json            the cues: when, which joystick press
+#
+# Timeline of the stream:
+#    0.0 -  5.0 s  Koch, portrait          1.5 s  flag 1 (key B)  enrol PERSON 1
+#    6.2 - 10.2 s  Koch, second portrait   7.7 s  flag 2 (key C)  add samples to PERSON 1
+#   11.4 - 14.4 s  Wiseman, portrait              -               stays unknown
+#   15.6 - 20.6 s  Glover, portrait       17.1 s  flag 1 (key B)  enrol PERSON 2
+#   21.8 - 25.8 s  Glover, second shot    23.3 s  flag 2 (key C)  add samples to PERSON 2
+#   25.8 - 38.8 s  Koch, close-ups (recognised as PERSON 1)
+#   39.4 - 50.4 s  Wiseman, close-ups (unknown)
+#   51.0 - 64.0 s  Glover, close-ups (recognised as PERSON 2)
+#   64.6 - 75.6 s  Hansen, close-ups (unknown)
+#
+# The SDS view does not press the cues: press B and C at those times while it
+# plays, or let demo/nasa_demo.py run do it.
+#
+# Footage and stills: NASA. Use does not imply NASA endorsement.
+sdsio:
+  interface:
+    usb:
+  workdir: ../recordings/nasa-demo
+  metadir: ../sds
+
+  streams:
+    - name: CameraIn      # the stream played to the board, 416x416 RGB888
+    - name: Detections    # the faces of each frame with who they are
+    - name: Panel         # what the panel shows, with user flag 0 set
+
+  # Reads CameraIn.0.sds and writes Detections.0.p.sds (the last take's result
+  # is overwritten). It empties the gallery first (flag 6, key G).
+  play:
+    - step: "NASA demo: 5 portraits, then 48 s of news-conference close-ups (empties the gallery first)"
+      setflags: 0x40
+      labels: [ "0" ]
+
+  flag-info:
+    - 0: Panel stream (record the panel as shown)
+    - 1: Joystick centre (enrol the largest face), one press per set
+    - 2: Joystick right (add samples to the selected person)
+    - 3: Joystick up (select)
+    - 4: Joystick down (select)
+    - 5: Delete the selected person
+    - 6: Delete everybody

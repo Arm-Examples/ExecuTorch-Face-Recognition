@@ -1,0 +1,14 @@
+sds:
+  name: CameraIn
+  description: >-
+    Model input of the face recognition, one frame per record: the centre
+    square of the OV5675's frame, demosaiced, exposed and scaled to 416x416 by
+    the E8's ISP, white-balanced, RGB888. Recorded from the camera on the
+    AppKit-E8; played back as the detector's input instead of the camera.
+  tick-frequency: 1000
+  content:
+    - image:
+        pixel_format: RGB888
+        width: 416
+        height: 416
+        stride_bytes: 1248

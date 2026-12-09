@@ -1,0 +1,100 @@
+{
+  "note": "Footage and stills: NASA (images.nasa.gov). Use does not imply NASA endorsement.",
+  "stills": [
+    {
+      "nasa_id": "NHQ202009160004",
+      "url": "https://images-assets.nasa.gov/image/NHQ202009160004/NHQ202009160004~large.jpg",
+      "seconds": 5,
+      "crop": [
+        458,
+        4,
+        476
+      ],
+      "cue": "enrol",
+      "person": "Koch"
+    },
+    {
+      "nasa_id": "jsc2018e095073_alt",
+      "url": "https://images-assets.nasa.gov/image/jsc2018e095073_alt/jsc2018e095073_alt~large.jpg",
+      "seconds": 4,
+      "crop": [
+        630,
+        149,
+        513
+      ],
+      "cue": "add",
+      "person": "Koch"
+    },
+    {
+      "nasa_id": "jsc2013e090068",
+      "url": "https://images-assets.nasa.gov/image/jsc2013e090068/jsc2013e090068~large.jpg",
+      "seconds": 3,
+      "crop": [
+        212,
+        179,
+        849
+      ],
+      "cue": null,
+      "person": null
+    },
+    {
+      "nasa_id": "NHQ202009150002",
+      "url": "https://images-assets.nasa.gov/image/NHQ202009150002/NHQ202009150002~large.jpg",
+      "seconds": 5,
+      "crop": [
+        521,
+        0,
+        619
+      ],
+      "cue": "enrol",
+      "person": "Glover"
+    },
+    {
+      "nasa_id": "KSC-20200814-PH-SPX01_0005",
+      "url": "https://images-assets.nasa.gov/image/KSC-20200814-PH-SPX01_0005/KSC-20200814-PH-SPX01_0005~large.jpg",
+      "seconds": 4,
+      "crop": [
+        53,
+        131,
+        1459
+      ],
+      "cue": "add",
+      "person": "Glover"
+    }
+  ],
+  "clip": {
+    "nasa_id": "art002m1501061829",
+    "url": "https://images-assets.nasa.gov/video/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416/art002m1501061829_Artemis_II_Crew_Discusses_Historic_Moon_Mission_at_Post-Flight_News_Conference_250416~medium.mp4",
+    "title": "Artemis II crew discusses historic Moon mission at post-flight news conference",
+    "fps": 25,
+    "crop": [
+      236,
+      0,
+      608
+    ],
+    "segments": [
+      [
+        923,
+        13
+      ],
+      [
+        1066,
+        11
+      ],
+      [
+        2994,
+        13
+      ],
+      [
+        1305,
+        11
+      ]
+    ],
+    "segment_people": [
+      "Koch",
+      "Wiseman",
+      "Glover",
+      "Hansen"
+    ]
+  }
+}

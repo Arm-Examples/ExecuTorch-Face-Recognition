@@ -1,0 +1,31 @@
+# SDSIO configuration of the face recognition on the AppKit-E8, for
+# SDSIO-Server and the Arm CMSIS SDS extension for VS Code (Arm.cmsis-sds):
+# record the camera's model input (CameraIn) and the board's result
+# (Detections) over the board's MCU USB (J2), or play a CameraIn recording back
+# into the detector instead of the camera. The firmware opens its streams when
+# the server says so (cmsis-u85/src/rec_play.c). The NASA demo has its own
+# configuration: demo/nasa-demo.sdsio.yml.
+sdsio:
+  interface:
+    usb:
+  workdir: ../recordings/face
+  metadir: .
+
+  streams:
+    - name: CameraIn      # the model input of each frame, 416x416 RGB888
+    - name: Detections    # the faces of each frame with who they are
+    - name: Panel         # what the panel shows, with user flag 0 set
+
+  # Plays CameraIn.0.sds (the first recording) and writes Detections.0.p.sds.
+  play:
+    - step: "Recording 0 into the detector"
+      labels: [ "0" ]
+
+  flag-info:
+    - 0: Panel stream (record the panel as shown)
+    - 1: Joystick centre (enrol the largest face), one press per set
+    - 2: Joystick right (add samples to the selected person)
+    - 3: Joystick up (select)
+    - 4: Joystick down (select)
+    - 5: Delete the selected person
+    - 6: Delete everybody
