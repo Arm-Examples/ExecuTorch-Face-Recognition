@@ -4,71 +4,62 @@
 [![ExecuTorch: 1.6.0](https://img.shields.io/badge/ExecuTorch-1.6.0-blue.svg)](https://www.keil.arm.com/packs/executorch-pytorch/)
 [![CMSIS-Toolbox: 2.16](https://img.shields.io/badge/CMSIS--Toolbox-2.16-blue.svg)](https://open-cmsis-pack.github.io/cmsis-toolbox/)
 
-This is the face recognition example from the ExecuTorch webinar. The Alif
-Ensemble E8 AppKit recognizes the persons in front of its camera. Two
-networks run on the Ethos-U85-256 NPU, as two methods of one ExecuTorch
-program:
+<img src="images/panel-nasa-demo.png" alt="The AppKit-E8 panel during the NASA demo: an astronaut recognized as PERSON 1" width="260" align="left">
 
-- **YOLO26n** (Ultralytics) finds the faces and five landmarks per face.
-- **MobileFaceNet** changes each aligned face into an embedding of 128 values.
+This example is a live face recognition application that runs on the [Alif
+AppKit-E8](https://www.keil.arm.com/boards/alif-semiconductor-appkit-e8-aiml-a-b437af7). It uses the camera on the board to detect and
+recognise faces, and shows each face with a box, a name and a similarity score on the display. The recognition test also runs on the Corstone-320 FVP simulation model using fixed test images.
 
-The Cortex-M55 tracks the faces. It compares each embedding with a maximum
-of eight enrolled persons. The panel shows a box, a name and a similarity
-for each face.
+An AI coding agent using the CMSIS Developer Assistant (CDA) implemented and
+tested face recognition on the FVP, then brought it to the AppKit-E8 and
+added SDS for testing. [See the prompts used to build the example](#creating-the-application-with-cda-prompts).
 
-SDS ([Synchronous Data Stream](https://github.com/ARM-software/SDS-Framework))
-records the model input and the results through USB. SDS can also send
-recorded data to the detector in place of the camera.
+You may also use CDA prompts to document and explain how
+the application works. [Read the application architecture and its prompts](doc/app-structure.md).
 
-<img src="images/panel-nasa-demo.png" alt="The AppKit-E8 panel during the NASA demo: an astronaut recognized as PERSON 1" width="300">
+[**Watch this video to learn more...**](https://armkeil.blob.core.windows.net/developer/Files/videos/KeilStudio/The-Future-of-Software-Tooling.mp4)
 
-The application uses the
+<br clear="left"/>
+
+The project started with the
 [Arm ExecuTorch template](https://github.com/Arm-Examples/ExecuTorch-template)
-and its model conversion flow.
+and its ML model conversion flo w to deploy two quantized models. It uses the following PyTorch ML models:
 
-| AppKit-E8 (Cortex-M55 at 400 MHz, Ethos-U85-256) | |
-|---|---|
-| Detector | 15.2 ms NPU, 20.7 ms for each step |
-| Embedder | 3.8 ms NPU for each face |
-| Frame rate | 39 fps |
-| Program in MRAM | 2.97 MB (int8) |
-| LFW (6000 pairs) | 97.3 % float, 97.9 % int8 |
+- **YOLO26n** implements the detector that finds faces and five landmarks per face. [Ultralytics YOLO26 overview](https://docs.ultralytics.com/models/yolo26/)
+- **MobileFaceNet** converts each aligned face into a 128-value embedding.
+  This example uses the PyTorch implementation and its pretrained weights.
+  [Original MobileFaceNets paper](https://arxiv.org/abs/1804.07573) ·
+  [PyTorch implementation and weights](https://github.com/foamliu/MobileFaceNet)
 
-## Targets
+Learn more in the [**Webinar 7, “Deploy PyTorch models on microcontrollers with
+ExecuTorch”**](https://www.arm.com/resources/webinar/keil-studio).
 
-| Target-type | Hardware | Function |
-|---|---|---|
-| **AppKit-E8** | [Alif Ensemble E8 AppKit](https://alifsemi.com/support/kits/ensemble-e8appkit/) | Camera, panel, joystick, SDS through USB |
-| **SSE-320-U85** | Arm Corstone-320 FVP | Test image with three faces. A board is not necessary. |
+## Quick Start
 
-## Prerequisites
+1. Install these extensions in VS Code.
 
-- VS Code with the
-  [Keil Studio Pack](https://marketplace.visualstudio.com/items?itemName=Arm.keil-studio-pack)
-  (CMSIS Solution 1.70.0 or later) and the Python extension. Accept the tools
-  from `vcpkg-configuration.json`. The free Keil MDK Community license is
-  sufficient for Arm Compiler 6.
-- [uv](https://docs.astral.sh/uv/), or Python 3.10 to 3.13 with pip.
-- [ffmpeg](https://ffmpeg.org/), for the NASA demo only.
-- macOS: Run the FVP in Docker. Refer to
-  [FVPs on Mac](https://github.com/Arm-Examples/FVPs-on-Mac).
-- AppKit-E8: [SEGGER J-Link](https://www.segger.com/downloads/jlink/) V8.42
-  or later, and [Alif SETOOLS](https://alifsemi.com/support/software-tools/ensemble/).
+   - [Arm Keil Studio Pack](https://marketplace.visualstudio.com/items?itemName=Arm.keil-studio-pack) and activate the free Keil MDK Community license.
+   - [CMSIS Developer Assistant](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-developer-assistant)
+   - [Arm CMSIS SDS](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-sds)
 
-## 1. Get the project
+   To run on the AppKit-E8, also install [Alif SETOOLS](https://alifsemi.com/support/software-tools/ensemble/).
 
-```bash
-git clone https://github.com/Arm-Examples/ExecuTorch-Face-Recognition.git
-cd ExecuTorch-Face-Recognition
-./model_conversion/setup_venv.sh --uv --python 3.13
-```
+2. Clone this repository and open its root folder in VS Code. Once the project
+   loads, wait for the required tools and software packs to finish installing.
 
-On Windows, use `model_conversion\setup_venv.bat`. Open the folder in VS Code.
+   The repository includes the prebuilt, quantized models in the generated
+   ExecuTorch AI layer. Both targets use this layer as shipped.
 
-The AI layer and the quantized models are in the repository. It is not
-necessary to export the models.
+3. Choose a target in **CMSIS View - Manage Solution**, then follow its run instructions.
 
-## 2. Run on the FVP
+   | Target | What you can run |
+   |---|---|
+   | [AppKit-E8](#run-on-the-appkit-e8) | Live recognition on the board with its camera, panel and joystick |
+   | [SSE-320-U85](#run-the-recognition-test-on-the-fvp) | Recognition test on the Corstone-320 FVP simulation model (requires no hardware) |
+
+## Run the recognition test on the FVP
+
+On macOS, run the FVP in Docker. See [FVPs on Mac](https://github.com/Arm-Examples/FVPs-on-Mac).
 
 1. In **Manage Solution**, select **SSE-320-U85** and click **Apply**.
 2. Click **Run**.
@@ -85,22 +76,54 @@ frame 3: 3 faces, 2 known, 3 embedded; detect 4539 us (NPU 420 us), embed NPU 37
 Test_result: PASS
 ```
 
-The FVP times are not the times of the board.
+The FVP verifies functional behavior. Its simulation model is not timing
+accurate, so use measurements from the AppKit-E8 to assess performance.
 
-## 3. Run on the AppKit-E8
+## Run on the AppKit-E8
 
-### Connect the board
+### Alif AppKit-E8 board
 
-- **PRG USB** to the host: power and J-Link.
-- **MCU USB (J2)** to the host with a data cable, for SDS (optional).
-- The OV5675 camera and the MIPI DSI panel.
-- **SW4** on `SEUART`. Do not change it.
+The application runs on the high-performance Cortex-M55 core (M55_HP) and
+uses the Ethos-U85 for inference. Before the first run, use Alif SETOOLS to
+program the Application Table of Contents (ATOC) and install the debug
+stubs in MRAM. This lets the Secure Enclave boot the M55_HP core and
+allows J-Link to load and debug the application. [Alif Ensemble E8 AppKit](https://alifsemi.com/support/kits/ensemble-e8appkit/) ·
+[Alif Ensemble DFP/BSP setup](https://www.keil.arm.com/packs/ensemble-alifsemiconductor/overview/)
 
-### Prepare the board (one time)
+Install [Alif SETOOLS](https://alifsemi.com/support/software-tools/ensemble/)
+and [SEGGER J-Link](https://www.segger.com/downloads/jlink/) V8.42 or later
+on the host.
 
-1. In the VS Code user settings, set `"alif.setools.root"` to the SETOOLS folder.
-2. Run the task **Alif: Install M55_HP debug stubs (AppKit-E8, single core configuration)**.
-3. If `app-write-mram` gets no answer, push the reset button of the board.
+Connect and configure the board as follows.
+
+| Board connection or switch | Setup |
+|---|---|
+| **PRG USB** | Connect to the host computer for power and J-Link debugging. |
+| **MCU USB (J2)** | Connect to the host computer with a USB data cable for SDS recording and playback. |
+| **Camera and display** | Attach the OV5675 camera and MIPI DSI panel. |
+| **SW4** | Set to `SEUART` for SETOOLS communication and leave it in that position. |
+
+#### Install the debug stubs
+
+1. In the VS Code Command Palette, run **Preferences: Open User Settings
+   (JSON)**. Add `"alif.setools.root"` with the full path to your Alif
+   SETOOLS installation directory.
+
+   For example, if you installed SETOOLS in `C:\Alif\SETOOLS`, add this
+   entry:
+
+   ```jsonc
+   {
+       "alif.setools.root": "C:/Alif/SETOOLS",
+      :
+   }
+   ```
+
+2. In VS Code, choose **Terminal → Run Task** and select
+   **Alif: Install M55_HP debug stubs (AppKit-E8, single core configuration)**.
+   If `app-write-mram` gets no response, press the board's reset button.
+
+Repeat this task if another project reprograms the ATOC.
 
 ### Build and run
 
@@ -127,7 +150,32 @@ with `?`. The match threshold is 0.40 (`RECOGNIZER_MATCH` in
 - `face_command`: 1 enrols, 2 adds samples, 3 deletes the selected person,
   4 deletes all persons.
 
-## 4. Record and play back with SDS
+## Troubleshooting
+
+| Problem | Remedy |
+|---|---|
+| A face stays unknown | Enrol a large, frontal face in good light. Add samples in the light of the demo. |
+| No frames, or `SRAM1: power request failed` | Disconnect PRG USB for 40 s. Do the load again. |
+| SDSIO-Server finds no USB device | Start the server, then reset the board. Use a data cable on J2. |
+| Error 35 after a debugger reset | No action is necessary. The application recovers. |
+
+## Optional workflows
+
+### Python setup for SDS, the NASA demo and model conversion
+
+Install the VS Code Python extension if you plan to use the Python tools from
+VS Code. Use [uv](https://docs.astral.sh/uv/) or Python 3.10 to 3.13 with pip.
+
+```bash
+./model_conversion/setup_venv.sh --uv --python 3.13
+```
+
+On Windows, use `model_conversion\setup_venv.bat`.
+
+### Record and play back with SDS
+
+SDS recordings contain images of people and their recognition results.
+Get permission from everyone you record. [Privacy](#privacy)
 
 1. Connect J2. The board shows as `SDSIO-Client`.
 2. Install the SDSIO-Server packages (one time):
@@ -150,10 +198,20 @@ The recordings go to `recordings/face/`:
 **Playback** sends `CameraIn.0.sds` to the detector and records
 `Detections.0.p.sds`. The stream formats are in `sds/*.sds.yml`.
 
-## 5. NASA demo
+### NASA demo
+
+Install [ffmpeg](https://ffmpeg.org/) for this demo.
 
 The board learns two astronauts from NASA photos. Then it recognizes them in
 a NASA video with four astronauts. SDS user flags operate the joystick.
+
+On Windows, run `make` and `check` with the virtual environment's
+`.venv\Scripts\python.exe`. For playback between those steps, select
+`demo/nasa-demo.sdsio.yml` in the SDS view and start playback. Press
+**B** (enrol) and **C** (add) at the times reported by `make`.
+
+On macOS and Linux, use the commands below. The VS Code tasks
+**NASA demo: ...** also provide these three steps.
 
 ```bash
 .venv/bin/python demo/nasa_demo.py make    # make recordings/nasa-demo/CameraIn.0.sds
@@ -177,12 +235,7 @@ clip segment 3 (astronaut B): 323 faces, unknown 11, PERSON 2 312
 clip segment 4 (astronaut D): 275 faces, unknown 275
 ```
 
-`run` operates on macOS and Linux only. On Windows, select
-`demo/nasa-demo.sdsio.yml` in the SDS view and start the playback. Push
-**B** (enrol) and **C** (add) at the times that `make` shows. The VS Code
-tasks **NASA demo: ...** do the same three steps.
-
-## 6. Rebuild the models (optional)
+### Rebuild the models
 
 ```bash
 uv pip install --python .venv/bin/python ultralytics==8.4.230 scikit-learn opencv-python
@@ -198,6 +251,28 @@ task **Create AI layer** does the last two steps.
 The models use int8 input. The firmware changes RGB888 to int8 during the
 input copy (`arm_ethos_io_memcpy` in `cmsis-u85/src/detector.cpp`).
 
+## Performance and accuracy
+
+### AppKit-E8 performance
+
+The board uses a Cortex-M55 at 400 MHz and an Ethos-U85-256.
+
+| Metric | Result |
+|---|---|
+| Detector latency per frame | 20.7 ms for the full detection step, including 15.2 ms on the NPU |
+| Embedder NPU latency | 3.8 ms per face embedded |
+| Application throughput | 39 fps |
+| ExecuTorch program size in MRAM | 2.97 MB (int8) |
+
+The application computes fps from the number of frames its processing loop
+completes per second. The face count and enrolment settings for the reported
+39 fps result were not recorded here.
+
+### Face verification accuracy
+
+On the 6,000 LFW face pairs, the float model scored **97.3%** and the int8
+model scored **97.9%**.
+
 ## Repository layout
 
 | Path | Contents |
@@ -211,37 +286,48 @@ input copy (`arm_ethos_io_memcpy` in `cmsis-u85/src/detector.cpp`).
 | `sds/` | The SDS stream formats and configuration |
 | `tools/` | `console_log.py` |
 
-## The webinar prompts
+## Creating the application with CDA prompts
 
-An AI coding agent with the CMSIS Developer Assistant made this application
-from the ExecuTorch template. The agent got these three prompts:
+Start with the [Arm ExecuTorch template](https://github.com/Arm-Examples/ExecuTorch-template).
+The CMSIS Developer Assistant (CDA) combined with an AI coding agent
+turns template into this face recognition application with these three prompts.
 
 **Prompt 1: from the template to two networks on the FVP**
 
 ```text
-This is the Arm ExecuTorch template. Turn its cmsis-u85 solution into a face recognition application: a YOLO26n detector that finds faces with five landmarks, and MobileFaceNet that turns each face, aligned by its landmarks, into an embedding to tell people apart. The trained weights of both are in model/. Both run on the Ethos-U85 as two methods of one ExecuTorch program, exported through the csolution's mlops flow. Check the recognition on LFW in float and in int8. Then show detection, tracking and recognition of a test image with three faces on the Corstone-320 FVP. Size it for the Alif AppKit-E8, which is where it goes next.
+This is the Arm ExecuTorch template. Turn its cmsis-u85 solution
+into a face recognition application: a YOLO26n detector that
+finds faces with five landmarks, and MobileFaceNet that turns
+each face, aligned by its landmarks, into an embedding to tell
+people apart. The trained weights of both are in model/. Both run
+on the Ethos-U85 as two methods of one ExecuTorch program,
+exported through the csolution's mlops flow. Check the
+recognition on LFW in float and in int8. Then show detection,
+tracking and recognition of a test image with three faces on the
+Corstone-320 FVP. Size it for the Alif AppKit-E8, which is where
+it goes next.
 ```
 
 **Prompt 2: onto the AppKit-E8**
 
 ```text
-The Alif AppKit-E8 is connected. Add it as a target and bring the face recognition onto it: the OV5675 camera through the ISP, the camera picture on the panel with a box, the name and the similarity around every face, and the joystick to enrol up to eight people. Measure the NPU time of both networks and the frame rate on the board.
+The Alif AppKit-E8 is connected. Add it as a target and bring the
+face recognition onto it: the OV5675 camera through the ISP, the
+camera picture on the panel with a box, the name and the
+similarity around every face, and the joystick to enrol up to
+eight people. Measure the NPU time of both networks and the frame
+rate on the board.
 ```
 
 **Prompt 3: SDS, recording and playback**
 
 ```text
-Integrate SDS over the board's USB device (J2). Record the detector's input and the results from the board, and play recorded data or a video from this Mac back into the detector instead of the camera. Show it by playing a video clip to the board and enrolling a person during the playback.
+Integrate SDS over the board's USB device (J2). Record the
+detector's input and the results from the board, and play
+recorded data or a video from this Mac back into the detector
+instead of the camera. Show it by playing a video clip to the
+board and enrolling a person during the playback.
 ```
-
-## Troubleshooting
-
-| Problem | Remedy |
-|---|---|
-| A face stays unknown | Enrol a large, frontal face in good light. Add samples in the light of the demo. |
-| No frames, or `SRAM1: power request failed` | Disconnect PRG USB for 40 s. Do the load again. |
-| SDSIO-Server finds no USB device | Start the server, then reset the board. Use a data cable on J2. |
-| Error 35 after a debugger reset | No action is necessary. The application recovers. |
 
 ## Licences
 
