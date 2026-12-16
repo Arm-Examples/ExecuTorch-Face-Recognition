@@ -10,9 +10,16 @@ This example is a live face recognition application that runs on the [Alif
 AppKit-E8](https://www.keil.arm.com/boards/alif-semiconductor-appkit-e8-aiml-a-b437af7). It uses the camera on the board to detect and
 recognise faces, and shows each face with a box, a name and a similarity score on the display. The recognition test also runs on the Corstone-320 FVP simulation model using fixed test images.
 
-An AI coding agent using the CMSIS Developer Assistant (CDA) implemented and
-tested face recognition on the FVP, then brought it to the AppKit-E8 and
-added SDS for testing. [See the prompts used to build the example](#creating-the-application-with-cda-prompts).
+This example shows how an AI coding agent can use the
+[CMSIS Developer Assistant (CDA)](https://marketplace.visualstudio.com/items?itemName=Arm.cmsis-developer-assistant)
+to develop and test an embedded ML application.
+
+The project started from the [Arm ExecuTorch template](https://github.com/Arm-Examples/ExecuTorch-template).
+It combines a custom-trained face detector, pretrained MobileFaceNet weights
+and a camera and display pipeline adapted from the
+[Traffic Counter example](https://github.com/Arm-Examples/CMSIS-Executorch-Traffic-Counter).
+
+[See the three prompts that illustrate the development workflow](#developing-the-application-with-cda).
 
 You may also use CDA prompts to document and explain how
 the application works. [Read the application architecture and its prompts](doc/app-structure.md).
@@ -21,9 +28,7 @@ the application works. [Read the application architecture and its prompts](doc/a
 
 <br clear="left"/>
 
-The project started with the
-[Arm ExecuTorch template](https://github.com/Arm-Examples/ExecuTorch-template)
-and its ML model conversion flo w to deploy two quantized models. It uses the following PyTorch ML models:
+The template's model conversion flow quantizes and deploys two PyTorch models.
 
 - **YOLO26n** implements the detector that finds faces and five landmarks per face. [Ultralytics YOLO26 overview](https://docs.ultralytics.com/models/yolo26/)
 - **MobileFaceNet** converts each aligned face into a 128-value embedding.
@@ -261,12 +266,13 @@ The board uses a Cortex-M55 at 400 MHz and an Ethos-U85-256.
 |---|---|
 | Detector latency per frame | 20.7 ms for the full detection step, including 15.2 ms on the NPU |
 | Embedder NPU latency | 3.8 ms per face embedded |
-| Application throughput | 39 fps |
+| Observed application throughput | 39 fps* |
 | ExecuTorch program size in MRAM | 2.97 MB (int8) |
 
-The application computes fps from the number of frames its processing loop
-completes per second. The face count and enrolment settings for the reported
-39 fps result were not recorded here.
+\* The application processed 39 frames per second on the AppKit-E8 with the
+optimized camera and display pipeline. Throughput counts completed processing
+loop iterations per second. The face count and enrolment settings were not
+recorded for this measurement.
 
 ### Face verification accuracy
 
@@ -286,11 +292,39 @@ model scored **97.9%**.
 | `sds/` | The SDS stream formats and configuration |
 | `tools/` | `console_log.py` |
 
-## Creating the application with CDA prompts
+## Developing the application with CDA
 
-Start with the [Arm ExecuTorch template](https://github.com/Arm-Examples/ExecuTorch-template).
-The CMSIS Developer Assistant (CDA) combined with an AI coding agent
-turns template into this face recognition application with these three prompts.
+The three prompts outline the [webinar](https://www.arm.com/resources/webinar/keil-studio)
+workflow. In the recorded walkthrough, the agent ran Prompt 1 from the template
+with the model assets below and passed the recognition test on the Corstone-320 FVP.
+Prompts 2 and 3 describe the subsequent AppKit-E8 and SDS stages.
+
+The published application also draws on earlier model development and hardware
+optimization, including the camera and display pipeline from the
+[Traffic Counter example](https://github.com/Arm-Examples/CMSIS-Executorch-Traffic-Counter).
+Running the prompts from a clean template can produce a different implementation.
+
+**To run the published application**, follow [Quick Start](#quick-start).
+This repository includes the prebuilt quantized AI layer for both targets.
+
+### Starting material
+
+**To follow Prompt 1**, start with the
+[Arm ExecuTorch template](https://github.com/Arm-Examples/ExecuTorch-template).
+Create `model/face/` in the template and place these three files there before
+running the prompt.
+
+| File | Description |
+|---|---|
+| [`yolo26n-noattn-face.yaml`](model/face/yolo26n-noattn-face.yaml) | YOLO26n-Pose detector architecture |
+| [`yolo26n-noattn-faces.pt`](model/face/yolo26n-noattn-faces.pt) | Detector weights trained on WIDER FACE with five facial landmarks |
+| [`mobilefacenet.pt`](https://github.com/foamliu/MobileFaceNet/releases/tag/v1.0) | Pretrained MobileFaceNet weights from the v1.0 release |
+
+The detector omits the attention blocks and the stride-32 output to simplify
+deployment on the Ethos-U85. A different YOLO26n checkpoint can change
+accuracy, model size and runtime performance.
+
+### Webinar prompts
 
 **Prompt 1: from the template to two networks on the FVP**
 
@@ -327,6 +361,45 @@ detector's input and the results from the board, and play
 recorded data or a video from this Mac back into the detector
 instead of the camera. Show it by playing a video clip to the
 board and enrolling a person during the playback.
+```
+
+### Lessons learned
+
+A separate run from a clean template produced a working face recognition
+application on both the FVP and the AppKit-E8. It used a different detector
+checkpoint and camera and display pipeline. Tracking, memory use and
+real-time performance also differed.
+
+The original prompts ask the agent to measure the frame rate. A performance
+target gives the agent a reason to profile the application and optimize it.
+Similarly, specifying how long a name should remain stable and how enrolment
+should work helps define what to test during video playback.
+
+The following **proposed additions** have not yet been tested together from
+a clean template.
+
+**Prompt 1 — Recognition quality**
+
+```text
+Keep the name of a face stable over several frames,
+and allow several enrolment samples per person.
+```
+
+**Prompt 2 — Real-time performance**
+
+```text
+Reach at least 30 fps with a recognized face. Profile
+and optimize until that is reached, or identify and
+measure the limiting processing steps.
+```
+
+**Prompt 3 — SDS integration**
+
+```text
+Use the standard SDSIO-Server and the Arm CMSIS SDS
+extension for VS Code. Provide stream descriptions,
+recording and playback configurations, enrolment via
+SDS user flags and optional panel recording.
 ```
 
 ## Licences
