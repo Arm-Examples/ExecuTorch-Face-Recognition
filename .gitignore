@@ -91,4 +91,10 @@ fvp_stdout.log
 
 # Demo media (demo/nasa_demo.py fetch) and SDS recordings
 demo/media/
-recordings/
+/recordings/*
+!/recordings/face/
+!/recordings/nasa-demo/
+/recordings/face/*
+/recordings/nasa-demo/*
+!/recordings/face/.gitkeep
+!/recordings/nasa-demo/.gitkeep
