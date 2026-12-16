@@ -54,14 +54,34 @@
             "detail": "Programs the ATOC/MRAM stubs with Alif SETOOLS for the AppKit-E8's device (AE822FA0E5597BS0), so that the Secure Enclave boots the HP core from its MRAM region and J-Link can load and debug it. Set SW4 to SEUART, set 'alif.setools.root' in your VS Code settings. Repeat it after another project has reprogrammed the table.",
             "type": "shell",
             "command": [
-                "cp '${workspaceFolder}/cmsis-u85/board/AppKit-E8/alif/M55_HP_mram_cfg.json' '${config:alif.setools.root}/build/config/M55_HP_mram_cfg.json';",
-                "cp '${workspaceFolder}/cmsis-u85/board/AppKit-E8/alif/M55_HP_mram_stub.bin' '${config:alif.setools.root}/build/images/M55_HP_mram_stub.bin';",
-                "cd '${config:alif.setools.root}';",
-                "./tools-config -p 'E8 (AE822FA0E5597BS0) - 5.5 MRAM / 9.75 SRAM';",
+                "set -e;",
+                "cp '${workspaceFolder}/cmsis-u85/board/AppKit-E8/alif/M55_HP_mram_cfg.json' 'build/config/';",
+                "cp '${workspaceFolder}/cmsis-u85/board/AppKit-E8/alif/M55_HP_mram_stub.bin' 'build/images/';",
+                "./tools-config -p 'E8 (AE822FA0E5597BS0) - 5.5 MRAM / 9.75 SRAM' -r A1;",
                 "./app-gen-toc -f 'build/config/M55_HP_mram_cfg.json';",
                 "./app-write-mram -p ${input:discoverCOM};"
             ],
+            "windows": {
+                "options": {
+                    "shell": {
+                        "executable": "powershell.exe",
+                        "args": [
+                            "-Command"
+                        ]
+                    },
+                    "cwd": "${config:alif.setools.root}"
+                },
+                "command": [
+                    "$ErrorActionPreference = 'Stop';",
+                    "Copy-Item -Force '${workspaceFolder}/cmsis-u85/board/AppKit-E8/alif/M55_HP_mram_cfg.json' 'build/config/';",
+                    "Copy-Item -Force '${workspaceFolder}/cmsis-u85/board/AppKit-E8/alif/M55_HP_mram_stub.bin' 'build/images/';",
+                    "./tools-config -p 'E8 (AE822FA0E5597BS0) - 5.5 MRAM / 9.75 SRAM' -r A1; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE };",
+                    "./app-gen-toc -f 'build/config/M55_HP_mram_cfg.json'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE };",
+                    "./app-write-mram -p ${input:discoverCOM}; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE };"
+                ]
+            },
             "options": {
+                "cwd": "${config:alif.setools.root}",
                 "shell": {
                     "executable": "/bin/bash",
                     "args": [
